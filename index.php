@@ -106,7 +106,7 @@ $coming = count($POSTERS) - $ready;
         <?php endif; ?>
         <div class="info">
           <div class="info-text">
-          <p class="num">No. <?= h($id) ?> / <?= (int)$CONFIG['total_posters'] ?> · <?= h($p['ref']) ?></p>
+          <p class="num">No. <?= h($id) ?> / <?= count($POSTERS) ?> · <?= h($p['ref']) ?></p>
           <h2><?= h($p['title']) ?></h2>
           <p class="desc"><?= h($p['desc']) ?></p>
           </div>

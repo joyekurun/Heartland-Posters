@@ -3,7 +3,6 @@
 return [
     'page_title'      => 'Poster to Print',
     'collection'      => 'The Word Collection',
-    'total_posters'   => 20,
 
     // The PIN you give the pastor (4 to 12 characters).
     'reviewer_pin'    => 'CHANGE-ME',
