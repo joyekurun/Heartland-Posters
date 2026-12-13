@@ -105,4 +105,10 @@ return [
     ['id' => '34', 'title' => 'I Am a Child of God', 'ref' => 'John 1:12',
      'file' => '34-i-am-a-child-of-god.png',
      'desc' => 'Big, colourful letters on white. Bright and simple, good for a child’s room.'],
+    ['id' => '35', 'title' => 'He Knows Your Name', 'ref' => 'Psalm 147:4',
+     'file' => '35-he-knows-your-name.jpg',
+     'desc' => 'An antique star chart on deep navy with Orion, the Pleiades and Arcturus, the stars named in Job.'],
+    ['id' => '36', 'title' => 'My Help Cometh from the Lord', 'ref' => 'Psalm 121:1–2',
+     'file' => '36-my-help-cometh.jpg',
+     'desc' => 'A topographic map of the hills around Jerusalem, with the pilgrims’ way climbing to the summit.'],
 ];
