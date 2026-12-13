@@ -23,7 +23,7 @@ if ($size === 'thumb' && function_exists('imagecreatefromjpeg')) {
         elseif ($info && $info[2] === IMAGETYPE_PNG) $img = @imagecreatefrompng($src);
         if ($img) {
             $w = imagesx($img); $hgt = imagesy($img);
-            $tw = 700; $th = (int)round($hgt * $tw / $w);
+            $tw = min($w, thumb_width($w > $hgt)); $th = (int)round($hgt * $tw / $w);
             $t = imagecreatetruecolor($tw, $th);
             imagecopyresampled($t, $img, 0, 0, 0, 0, $tw, $th, $w, $hgt);
             imagejpeg($t, $thumb, 82);

@@ -36,7 +36,7 @@ $coming = count($POSTERS) - $ready;
 <title><?= h($CONFIG['page_title']) ?> · Albert Printing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=2">
+<link rel="stylesheet" href="assets/app.css?v=3">
 </head>
 <body>
 <?php if (!$authed): ?>
@@ -93,21 +93,25 @@ $coming = count($POSTERS) - $ready;
       <?php foreach ($POSTERS as $p):
         $id = $p['id']; $has = (bool)poster_file($p);
         if (!$has) continue;
+        $shape = poster_shape($p);
         $fb = $feedback[$id] ?? []; $st = $fb['status'] ?? ''; $comments = $fb['comments'] ?? []; ?>
-      <article class="card" id="p<?= h($id) ?>" data-id="<?= h($id) ?>">
+      <article class="card<?= $shape['landscape'] ? ' is-landscape' : '' ?>" id="p<?= h($id) ?>" data-id="<?= h($id) ?>">
         <?php if ($has): ?>
         <button type="button" class="frame" data-zoom="image.php?id=<?= h($id) ?>&amp;size=full" data-thumb="image.php?id=<?= h($id) ?>&amp;size=thumb" aria-label="Zoom in on poster <?= h($id) ?>, <?= h($p['title']) ?>">
-          <img src="image.php?id=<?= h($id) ?>&amp;size=thumb" alt="Poster <?= h($id) ?>: <?= h($p['title']) ?>" loading="lazy" width="700" height="933">
+          <img src="image.php?id=<?= h($id) ?>&amp;size=thumb" alt="Poster <?= h($id) ?>: <?= h($p['title']) ?>" loading="lazy" width="<?= (int)$shape['tw'] ?>" height="<?= (int)$shape['th'] ?>">
           <span class="zoom-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>Zoom</span>
         </button>
         <?php else: ?>
         <div class="frame frame-empty"><span>Artwork coming soon</span></div>
         <?php endif; ?>
         <div class="info">
+          <div class="info-text">
           <p class="num">No. <?= h($id) ?> / <?= (int)$CONFIG['total_posters'] ?> · <?= h($p['ref']) ?></p>
           <h2><?= h($p['title']) ?></h2>
           <p class="desc"><?= h($p['desc']) ?></p>
+          </div>
           <?php if ($has): ?>
+          <div class="info-actions">
           <p class="status status-<?= h($st ?: 'none') ?>" data-status><?= h(status_label($st)) ?></p>
           <form class="review" data-review>
             <div class="choice" role="group" aria-label="Your decision">
@@ -124,6 +128,7 @@ $coming = count($POSTERS) - $ready;
             <li><span><?= h(date('M j, g:i a', (int)$c['at'])) ?></span><?= h($c['comment']) ?></li>
             <?php endforeach; ?>
           </ul>
+          </div>
           <?php endif; ?>
         </div>
       </article>

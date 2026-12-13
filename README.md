@@ -27,7 +27,7 @@ A private review page for The Word Collection posters, hosted on albertprinting.
 
 ## Add or update a poster
 
-Export the poster from Illustrator as a JPG (Export As › JPEG, Use Artboards, 150 ppi, quality 8) and upload it to `images/posters/` with the file name listed in `posters.php`, such as `01-bethlehem-gazette.jpg`. It appears in the gallery straight away. Thumbnails are made automatically.
+Export the poster from Illustrator as a JPG or PNG at 150 ppi (Export As, Use Artboards) and upload it to `images/posters/` with the file name listed in `posters.php`, such as `01-bethlehem-gazette.jpg` or `01-bethlehem-gazette.png`. Portrait and landscape posters both work: landscape ones show two columns wide. It appears in the gallery straight away. Thumbnails are made automatically.
 
 To change a title or description, edit `posters.php`.
 

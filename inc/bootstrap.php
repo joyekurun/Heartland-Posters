@@ -43,9 +43,18 @@ function poster_by_id(array $posters, string $id): ?array {
     foreach ($posters as $p) { if ($p['id'] === $id) return $p; }
     return null;
 }
+// Finds the poster's artwork: the file named in posters.php, or the same name
+// with a .jpg, .jpeg or .png ending (so a PNG export works without editing the list).
 function poster_file(array $p): ?string {
-    $f = APP_DIR . '/images/posters/' . basename($p['file']);
-    return is_file($f) ? $f : null;
+    static $cache = [];
+    $name = basename($p['file']);
+    if (array_key_exists($name, $cache)) return $cache[$name];
+    $dir = APP_DIR . '/images/posters/';
+    $stem = preg_replace('/\.(jpe?g|png)$/i', '', $name);
+    foreach ([$name, $stem . '.jpg', $stem . '.jpeg', $stem . '.png', $stem . '.JPG', $stem . '.PNG'] as $try) {
+        if (is_file($dir . $try)) return $cache[$name] = $dir . $try;
+    }
+    return $cache[$name] = null;
 }
 
 /* ---- JSON storage with file locking ----
@@ -94,6 +103,17 @@ function record_attempt(string $kind, bool $ok): void {
         return $a;
     });
 }
+
+/* Size of the poster image and whether it is landscape (wider than tall). */
+function poster_shape(array $p): array {
+    $f = poster_file($p);
+    $s = $f ? @getimagesize($f) : false;
+    if (!$s) return ['landscape' => false, 'tw' => 700, 'th' => 933];
+    $land = $s[0] > $s[1];
+    $tw = thumb_width($land);
+    return ['landscape' => $land, 'tw' => $tw, 'th' => (int)round($s[1] * $tw / $s[0])];
+}
+function thumb_width(bool $landscape): int { return $landscape ? 1300 : 700; }
 
 function status_label(string $s): string {
     return ['approved' => 'Approved', 'changes' => 'Needs changes'][$s] ?? 'Not reviewed yet';
