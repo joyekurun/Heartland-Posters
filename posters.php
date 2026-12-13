@@ -105,4 +105,7 @@ return [
     ['id' => '34', 'title' => 'I Am a Child of God', 'ref' => 'John 1:12',
      'file' => '34-i-am-a-child-of-god.png',
      'desc' => 'Big, colourful letters on white. Bright and simple, good for a child’s room.'],
+    ['id' => '35', 'title' => 'Trust in the Lord', 'ref' => 'Proverbs 3:5–6',
+     'file' => '35-trust-in-the-lord.png',
+     'desc' => 'Snowy pines and mountains in a blue watercolour wash. "He will make straight your paths."'],
 ];
