@@ -1,0 +1,9 @@
+# Keep this folder out of search engines and stop directory listings
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+# Block direct access to settings and helper files
+<FilesMatch "^(config|posters)\.php$">
+  Require all denied
+</FilesMatch>

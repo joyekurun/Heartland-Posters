@@ -1,0 +1,4 @@
+data/*
+!data/.htaccess
+images/posters/*.jpg
+images/posters/*.png
