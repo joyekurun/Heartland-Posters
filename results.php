@@ -32,7 +32,7 @@ foreach ($POSTERS as $p) { $s = $fb[$p['id']]['status'] ?? ''; $counts[$s ?: 'no
 <title>Review results · <?= h($CONFIG['page_title']) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1">
+<link rel="stylesheet" href="assets/app.css?v=2">
 </head>
 <body class="results-body">
 <?php if (!$admin): ?>

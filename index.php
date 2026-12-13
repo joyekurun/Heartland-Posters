@@ -36,7 +36,7 @@ $coming = count($POSTERS) - $ready;
 <title><?= h($CONFIG['page_title']) ?> · Albert Printing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1">
+<link rel="stylesheet" href="assets/app.css?v=2">
 </head>
 <body>
 <?php if (!$authed): ?>
