@@ -9,6 +9,47 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'POST only');
 if (empty($_SESSION['reviewer'])) fail(403, 'Please enter the PIN again.');
 if (!check_csrf($_POST['csrf'] ?? null)) fail(403, 'Your session expired. Please reload the page.');
 
+/* ---- "I'm done, send my review": one summary email of everything ---- */
+if (($_POST['action'] ?? '') === 'finish') {
+    if (!empty($_SESSION['last_finish']) && time() - $_SESSION['last_finish'] < 30) fail(429, 'Your review was just sent. Please wait a moment before sending again.');
+    $fb = read_json('feedback.json');
+    $lines = []; $counts = ['approved' => 0, 'changes' => 0, 'none' => 0];
+    foreach ($POSTERS as $p) {
+        if (!poster_file($p)) continue;
+        $e = $fb[$p['id']] ?? [];
+        $s = $e['status'] ?? '';
+        $counts[$s ?: 'none']++;
+        $lines[] = "No. {$p['id']}  {$p['title']}  ({$p['ref']})";
+        $lines[] = "    " . status_label($s);
+        foreach (($e['comments'] ?? []) as $c) {
+            if (trim($c['comment']) === '') continue;
+            $lines[] = "    - " . str_replace("\n", "\n      ", $c['comment']) . "  [" . date('M j, g:i a', (int)$c['at']) . "]";
+        }
+        $lines[] = '';
+    }
+    $now = time();
+    update_json('feedback.json', function (array $d) use ($now) {
+        $d['_meta']['submitted'][] = $now;
+        return $d;
+    });
+    $_SESSION['last_finish'] = $now;
+
+    $body  = "The poster review has been sent.\n\n";
+    $body .= "{$counts['approved']} approved, {$counts['changes']} need changes, {$counts['none']} not reviewed.\n\n";
+    $body .= implode("\n", $lines);
+    $body .= "\nFull results: " . rtrim((string)$CONFIG['base_url'], '/') . "/results.php\n";
+    $sent = false;
+    $to = (string)$CONFIG['notify_email'];
+    if (filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        $subject = "Poster review complete: {$counts['approved']} approved, {$counts['changes']} need changes";
+        $from = filter_var($CONFIG['mail_from'], FILTER_VALIDATE_EMAIL) ? $CONFIG['mail_from'] : 'noreply@localhost';
+        $headers = "From: Poster Review <{$from}>\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+        $sent = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+    }
+    echo json_encode(['ok' => true, 'emailed' => $sent, 'when' => date('M j, g:i a', $now), 'counts' => $counts]);
+    exit;
+}
+
 $id = preg_replace('/[^0-9]/', '', (string)($_POST['id'] ?? ''));
 $poster = poster_by_id($POSTERS, $id);
 if (!$poster || !poster_file($poster)) fail(400, 'Unknown poster');
@@ -33,20 +74,6 @@ $data = update_json('feedback.json', function (array $d) use ($id, $status, $com
     return $d;
 });
 $entry = $data[$id];
-
-// email notice (best effort; never blocks the save)
-$to = (string)$CONFIG['notify_email'];
-if (filter_var($to, FILTER_VALIDATE_EMAIL)) {
-    $label = $status !== '' ? status_label($status) : 'Comment';
-    $subject = 'Poster review: No. ' . $id . ' ' . $poster['title'] . ' - ' . $label;
-    $body  = "Poster No. {$id}: {$poster['title']} ({$poster['ref']})\n";
-    $body .= "Decision: " . status_label($entry['status']) . "\n";
-    if ($comment !== '') $body .= "\nComment:\n{$comment}\n";
-    $body .= "\nAll feedback: " . rtrim((string)$CONFIG['base_url'], '/') . "/results.php\n";
-    $from = filter_var($CONFIG['mail_from'], FILTER_VALIDATE_EMAIL) ? $CONFIG['mail_from'] : 'noreply@localhost';
-    $headers = "From: Poster Review <{$from}>\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-    @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
-}
 
 $visible = array_values(array_filter(array_reverse($entry['comments']), fn($c) => trim($c['comment']) !== ''));
 $reviewed = 0;

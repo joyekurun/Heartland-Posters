@@ -17,10 +17,18 @@
           x.classList.toggle('is-on', on);
           x.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        if (chosen === 'changes') form.querySelector('textarea').focus();
-        send();
+        form.querySelector('textarea').focus();
+        markPending();
       });
     });
+    form.querySelector('textarea').addEventListener('input', markPending);
+
+    // Shows that a choice or comment is waiting to be sent, and lights up Send.
+    function markPending() {
+      var waiting = chosen || form.querySelector('textarea').value.trim();
+      form.classList.toggle('is-pending', !!waiting);
+      show(waiting ? 'Not saved yet. Press Send.' : '', false);
+    }
 
     form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
 
@@ -44,6 +52,9 @@
           if (dot) dot.className = 'dot dot-' + (res.j.status || 'none');
           var count = document.getElementById('reviewedCount');
           if (count) count.textContent = res.j.reviewed;
+          document.querySelectorAll('[data-finish]').forEach(function (f) {
+            f.classList.toggle('is-complete', res.j.reviewed >= (parseInt(f.dataset.total, 10) || 0));
+          });
           var list = card.querySelector('[data-comments]');
           list.innerHTML = '';
           res.j.comments.forEach(function (c) {
@@ -56,11 +67,48 @@
           });
           form.querySelector('textarea').value = '';
           chosen = '';
-          show('Thank you, saved.');
+          form.classList.remove('is-pending');
+          buttons.forEach(function (x) {
+            var on = x.dataset.set === res.j.status;
+            x.classList.toggle('is-on', on);
+            x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          show('Saved.');
         })
         .catch(function () { show('No connection. Please try again.', true); });
     }
     function show(msg, err) { saved.textContent = msg; saved.classList.toggle('is-error', !!err); }
+  });
+
+  /* ---------- "I'm done": one summary email ---------- */
+  document.querySelectorAll('[data-finish-btn]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var total = parseInt(btn.closest('[data-finish]').dataset.total, 10) || 0;
+      var done = parseInt((document.getElementById('reviewedCount') || {}).textContent, 10) || 0;
+      if (document.querySelector('form.is-pending') &&
+          !window.confirm('Some posters have a choice or comment that has not been sent yet. Send your review without them?')) return;
+      if (done < total &&
+          !window.confirm('You have reviewed ' + done + ' of ' + total + ' posters. Send your review now?')) return;
+      var fd = new FormData();
+      fd.append('csrf', window.REVIEW.csrf);
+      fd.append('action', 'finish');
+      document.querySelectorAll('[data-finish-btn]').forEach(function (b) { b.disabled = true; });
+      fetch('api.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var msg = j.ok ? 'Thank you! Your review was sent ' + j.when + '. You can still make changes and send again.'
+                         : (j.error || 'Could not send. Please try again.');
+          document.querySelectorAll('[data-finish-note]').forEach(function (n) { n.textContent = msg; n.classList.toggle('is-error', !j.ok); });
+        })
+        .catch(function () {
+          document.querySelectorAll('[data-finish-note]').forEach(function (n) { n.textContent = 'No connection. Please try again.'; n.classList.add('is-error'); });
+        })
+        .finally(function () { document.querySelectorAll('[data-finish-btn]').forEach(function (b) { b.disabled = false; }); });
+    });
+  });
+
+  window.addEventListener('beforeunload', function (e) {
+    if (document.querySelector('form.is-pending')) { e.preventDefault(); e.returnValue = ''; }
   });
 
   /* ---------- sidebar: highlight the poster in view ---------- */

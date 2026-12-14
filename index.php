@@ -27,6 +27,8 @@ foreach ($POSTERS as $p) {
     if (!empty($feedback[$p['id']]['status'])) $reviewed++;
 }
 $coming = count($POSTERS) - $ready;
+$submitted = $feedback['_meta']['submitted'] ?? [];
+$lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -36,7 +38,7 @@ $coming = count($POSTERS) - $ready;
 <title><?= h($CONFIG['page_title']) ?> · Albert Printing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/app.css?v=5">
 </head>
 <body>
 <?php if (!$authed): ?>
@@ -62,6 +64,10 @@ $coming = count($POSTERS) - $ready;
       <p class="tagline">Creative Digital Solutions</p><?php endif; ?>
     </div>
     <p class="progress"><strong id="reviewedCount"><?= $reviewed ?></strong> of <?= $ready ?> reviewed<?php if ($coming): ?><span class="coming"><?= $coming ?> more coming</span><?php endif; ?></p>
+    <div class="finish" data-finish data-total="<?= $ready ?>">
+      <button type="button" class="btn btn-primary btn-finish" data-finish-btn>I&rsquo;m done, send my review</button>
+      <p class="finish-note" data-finish-note><?= $lastSent ? 'Review sent ' . h($lastSent) . '. You can still make changes and send again.' : 'When you have finished, press this to send your review.' ?></p>
+    </div>
     <nav>
       <ol class="poster-nav">
         <?php foreach ($POSTERS as $p): $st = $feedback[$p['id']]['status'] ?? ''; ?>
@@ -86,7 +92,7 @@ $coming = count($POSTERS) - $ready;
   <main class="content">
     <header class="page-head">
       <h1><?= h($CONFIG['page_title']) ?></h1>
-      <p><?= h($CONFIG['collection']) ?> · Tap a poster to zoom in. Approve it, or tell us what to change.</p>
+      <p><?= h($CONFIG['collection']) ?> · Tap a poster to zoom in. Approve it or ask for changes, press Send, and when you’re finished press “I’m done”.</p>
     </header>
 
     <div class="gallery">
@@ -134,6 +140,10 @@ $coming = count($POSTERS) - $ready;
       </article>
       <?php endforeach; ?>
     </div>
+    <div class="finish finish-bottom" data-finish data-total="<?= $ready ?>">
+      <button type="button" class="btn btn-primary btn-finish" data-finish-btn>I&rsquo;m done, send my review</button>
+      <p class="finish-note" data-finish-note><?= $lastSent ? 'Review sent ' . h($lastSent) . '. You can still make changes and send again.' : 'When you have finished, press this to send your review.' ?></p>
+    </div>
     <?php if ($coming): ?><p class="more-coming"><?= $coming ?> more poster<?= $coming === 1 ? '' : 's' ?> will appear here as the artwork is finished.</p><?php endif; ?>
   </main>
 </div>
@@ -152,7 +162,7 @@ $coming = count($POSTERS) - $ready;
   <button type="button" class="vbtn viewer-close" data-v="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <script>window.REVIEW = { csrf: <?= json_encode(csrf_token()) ?> };</script>
-<script src="assets/app.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
 <?php endif; ?>
 </body>
 </html>

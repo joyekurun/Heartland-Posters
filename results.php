@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['password'])) {
 $admin = !empty($_SESSION['admin']);
 $fb = $admin ? read_json('feedback.json') : [];
 $counts = ['approved' => 0, 'changes' => 0, 'none' => 0];
-foreach ($POSTERS as $p) { $s = $fb[$p['id']]['status'] ?? ''; $counts[$s ?: 'none']++; }
+foreach ($POSTERS as $p) { if (!poster_file($p)) continue; $s = $fb[$p['id']]['status'] ?? ''; $counts[$s ?: 'none']++; }
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -32,7 +32,7 @@ foreach ($POSTERS as $p) { $s = $fb[$p['id']]['status'] ?? ''; $counts[$s ?: 'no
 <title>Review results · <?= h($CONFIG['page_title']) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/app.css?v=5">
 </head>
 <body class="results-body">
 <?php if (!$admin): ?>
@@ -55,6 +55,8 @@ foreach ($POSTERS as $p) { $s = $fb[$p['id']]['status'] ?? ''; $counts[$s ?: 'no
       <span class="pill pill-approved"><?= $counts['approved'] ?> approved</span>
       <span class="pill pill-changes"><?= $counts['changes'] ?> need changes</span>
       <span class="pill pill-none"><?= $counts['none'] ?> not reviewed</span>
+      <?php $subs = $fb['_meta']['submitted'] ?? []; ?>
+      <span class="muted"><?= $subs ? 'Review sent ' . h(date('M j, g:i a', (int)end($subs))) . (count($subs) > 1 ? ' (sent ' . count($subs) . ' times)' : '') : 'Review not sent yet' ?></span>
       <a href="results.php?logout=1" class="logout">Log out</a>
     </p>
   </header>
