@@ -50,11 +50,20 @@
       var dot = document.querySelector('[data-nav="' + id + '"] .dot');
       if (dot) dot.className = 'dot dot-' + (st || 'none');
     }
+    // While the comment box is open, Approve shows its plain default look.
+    // Closing the box without saving puts back whatever is actually saved.
     function openBox(open) {
       form.hidden = !open;
       changesBtn.classList.toggle('is-open', open);
       changesBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) textarea.focus();
+      if (open) {
+        approveBtn.classList.remove('is-on');
+        approveBtn.setAttribute('aria-pressed', 'false');
+        approveBtn.querySelector('[data-label]').textContent = 'Approve';
+        textarea.focus();
+      } else {
+        setStatus(box.dataset.status || '');
+      }
     }
     function renderComments(list) {
       var ul = box.querySelector('[data-comments]');
@@ -86,7 +95,7 @@
       show('Saving…');
       post({ id: id, status: 'changes', comment: text })
         .then(function (j) {
-          textarea.value = ''; openBox(false); setStatus('changes');
+          textarea.value = ''; setStatus('changes'); openBox(false);
           show('Saved. Thank you.'); renderComments(j.comments); updateDock(j);
         })
         .catch(function (err) { show(err.message, true); });

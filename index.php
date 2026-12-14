@@ -182,7 +182,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
   <button type="button" class="vbtn viewer-close" data-v="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <script>window.REVIEW = { csrf: <?= json_encode(csrf_token()) ?> };</script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 <?php endif; ?>
 </body>
 </html>
