@@ -75,14 +75,23 @@
     }
 
     approveBtn.addEventListener('click', function () {
-      if (box.dataset.status === 'approved') return;
+      // A comment typed but not yet saved is never thrown away:
+      // it is saved together with the approval.
+      var draft = form.hidden ? '' : textarea.value.trim();
+      if (box.dataset.status === 'approved' && !draft) { openBox(false); return; }
       var before = box.dataset.status;
-      openBox(false);
-      setStatus('approved');               // turns green with the tick straight away
+      approveBtn.disabled = true;
       show('Saving…');
-      post({ id: id, status: 'approved', comment: '' })
-        .then(function (j) { show('Approved and saved.'); renderComments(j.comments); updateDock(j); })
-        .catch(function (e) { setStatus(before); show(e.message, true); });
+      post({ id: id, status: 'approved', comment: draft })
+        .then(function (j) {
+          textarea.value = '';
+          setStatus('approved');           // green with the tick
+          openBox(false);
+          show(draft ? 'Approved, and your comment was saved.' : 'Approved and saved.');
+          renderComments(j.comments); updateDock(j);
+        })
+        .catch(function (e) { setStatus(before); show(e.message, true); })
+        .finally(function () { approveBtn.disabled = false; });
     });
 
     changesBtn.addEventListener('click', function () { openBox(form.hidden); show(''); });
