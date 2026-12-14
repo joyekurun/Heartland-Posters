@@ -41,7 +41,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
 <title><?= h($CONFIG['page_title']) ?> · Albert Printing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=6">
+<link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body>
 <?php if (!$authed): ?>
@@ -130,10 +130,8 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
             <form class="change-box" id="box<?= h($id) ?>" data-change-form hidden>
               <label for="c<?= h($id) ?>">What would you like changed?</label>
               <textarea id="c<?= h($id) ?>" name="comment" rows="3" maxlength="2000" required placeholder="For example: make the verse bigger"></textarea>
-              <div class="change-row">
-                <button type="button" class="btn btn-cancel" data-cancel>Cancel</button>
-                <button type="submit" class="btn btn-primary">Save</button>
-              </div>
+              <button type="submit" class="btn btn-primary btn-save-comment">Save my comment</button>
+              <button type="button" class="link-cancel" data-cancel>Cancel</button>
             </form>
             <p class="saved" data-saved role="status" aria-live="polite"></p>
             <ul class="comments" data-comments>
@@ -182,7 +180,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
   <button type="button" class="vbtn viewer-close" data-v="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <script>window.REVIEW = { csrf: <?= json_encode(csrf_token()) ?> };</script>
-<script src="assets/app.js?v=7"></script>
+<script src="assets/app.js?v=8"></script>
 <?php endif; ?>
 </body>
 </html>

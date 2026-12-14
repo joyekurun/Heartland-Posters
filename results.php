@@ -32,7 +32,7 @@ foreach ($POSTERS as $p) { if (!poster_file($p)) continue; $s = $fb[$p['id']]['s
 <title>Review results · <?= h($CONFIG['page_title']) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=6">
+<link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body class="results-body">
 <?php if (!$admin): ?>

@@ -56,6 +56,9 @@
       form.hidden = !open;
       changesBtn.classList.toggle('is-open', open);
       changesBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      // While writing, Save is the only action: Approve is dimmed and can't be tapped.
+      approveBtn.disabled = open;
+      box.classList.toggle('is-writing', open);
       if (open) {
         approveBtn.classList.remove('is-on');
         approveBtn.setAttribute('aria-pressed', 'false');
@@ -91,10 +94,13 @@
           renderComments(j.comments); updateDock(j);
         })
         .catch(function (e) { setStatus(before); show(e.message, true); })
-        .finally(function () { approveBtn.disabled = false; });
+        .finally(function () { approveBtn.disabled = !form.hidden; });
     });
 
-    changesBtn.addEventListener('click', function () { openBox(form.hidden); show(''); });
+    changesBtn.addEventListener('click', function () {
+      if (!form.hidden && textarea.value.trim()) { textarea.focus(); return; }   // never close over typed text
+      openBox(form.hidden); show('');
+    });
     form.querySelector('[data-cancel]').addEventListener('click', function () { textarea.value = ''; openBox(false); show(''); });
 
     form.addEventListener('submit', function (e) {
