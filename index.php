@@ -20,11 +20,14 @@ if (!is_setup($CONFIG)) {
 $authed = !empty($_SESSION['reviewer']);
 $feedback = $authed ? read_json('feedback.json') : [];
 $logo = is_file(__DIR__ . '/images/logo.svg') ? 'images/logo.svg' : (is_file(__DIR__ . '/images/logo.png') ? 'images/logo.png' : null);
-$reviewed = 0; $ready = 0;
+$reviewed = 0; $ready = 0; $nApproved = 0; $nChanges = 0;
 foreach ($POSTERS as $p) {
     if (!poster_file($p)) continue;
     $ready++;
-    if (!empty($feedback[$p['id']]['status'])) $reviewed++;
+    $s = $feedback[$p['id']]['status'] ?? '';
+    if ($s !== '') $reviewed++;
+    if ($s === 'approved') $nApproved++;
+    if ($s === 'changes') $nChanges++;
 }
 $coming = count($POSTERS) - $ready;
 $submitted = $feedback['_meta']['submitted'] ?? [];
@@ -38,7 +41,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
 <title><?= h($CONFIG['page_title']) ?> · Albert Printing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=5">
+<link rel="stylesheet" href="assets/app.css?v=6">
 </head>
 <body>
 <?php if (!$authed): ?>
@@ -63,11 +66,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
       <div class="text-logo"><span>ALBERT</span><small>PRINTING</small></div>
       <p class="tagline">Creative Digital Solutions</p><?php endif; ?>
     </div>
-    <p class="progress"><strong id="reviewedCount"><?= $reviewed ?></strong> of <?= $ready ?> reviewed<?php if ($coming): ?><span class="coming"><?= $coming ?> more coming</span><?php endif; ?></p>
-    <div class="finish" data-finish data-total="<?= $ready ?>">
-      <button type="button" class="btn btn-primary btn-finish" data-finish-btn>I&rsquo;m done, send my review</button>
-      <p class="finish-note" data-finish-note><?= $lastSent ? 'Review sent ' . h($lastSent) . '. You can still make changes and send again.' : 'When you have finished, press this to send your review.' ?></p>
-    </div>
+    <p class="progress"><strong data-reviewed><?= $reviewed ?></strong> of <?= $ready ?> reviewed<?php if ($coming): ?><span class="coming"><?= $coming ?> more coming</span><?php endif; ?></p>
     <nav>
       <ol class="poster-nav">
         <?php foreach ($POSTERS as $p): $st = $feedback[$p['id']]['status'] ?? ''; ?>
@@ -92,7 +91,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
   <main class="content">
     <header class="page-head">
       <h1><?= h($CONFIG['page_title']) ?></h1>
-      <p><?= h($CONFIG['collection']) ?> · Tap a poster to zoom in. Approve it or ask for changes, press Save, and when you’re finished press “I’m done”.</p>
+      <p><?= h($CONFIG['collection']) ?> · Tap a poster to zoom in, then approve it or ask for changes.</p>
     </header>
 
     <div class="gallery">
@@ -117,35 +116,56 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
           <p class="desc"><?= h($p['desc']) ?></p>
           </div>
           <?php if ($has): ?>
-          <div class="info-actions">
-          <p class="status status-<?= h($st ?: 'none') ?>" data-status><?= h(status_label($st)) ?></p>
-          <form class="review" data-review>
-            <div class="choice" role="group" aria-label="Your decision">
-              <button type="button" class="btn btn-approve<?= $st === 'approved' ? ' is-on' : '' ?>" data-set="approved" aria-pressed="<?= $st === 'approved' ? 'true' : 'false' ?>">Approve</button>
-              <button type="button" class="btn btn-changes<?= $st === 'changes' ? ' is-on' : '' ?>" data-set="changes" aria-pressed="<?= $st === 'changes' ? 'true' : 'false' ?>">Needs changes</button>
+          <div class="info-actions" data-review data-status="<?= h($st) ?>">
+            <div class="choice" role="group" aria-label="Your decision on poster <?= h($id) ?>">
+              <button type="button" class="btn btn-approve<?= $st === 'approved' ? ' is-on' : '' ?>" data-approve aria-pressed="<?= $st === 'approved' ? 'true' : 'false' ?>">
+                <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span data-label><?= $st === 'approved' ? 'Approved' : 'Approve' ?></span>
+              </button>
+              <button type="button" class="btn btn-changes<?= $st === 'changes' ? ' is-on' : '' ?>" data-changes aria-pressed="<?= $st === 'changes' ? 'true' : 'false' ?>" aria-expanded="false" aria-controls="box<?= h($id) ?>">
+                <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+                <span>Needs changes</span>
+              </button>
             </div>
-            <label class="sr-only" for="c<?= h($id) ?>">Comment on poster <?= h($id) ?></label>
-            <textarea id="c<?= h($id) ?>" name="comment" rows="2" maxlength="2000" placeholder="Add a comment (optional)"></textarea>
-            <button type="submit" class="btn btn-primary btn-send">Save</button>
+            <form class="change-box" id="box<?= h($id) ?>" data-change-form hidden>
+              <label for="c<?= h($id) ?>">What would you like changed?</label>
+              <textarea id="c<?= h($id) ?>" name="comment" rows="3" maxlength="2000" required placeholder="For example: make the verse bigger"></textarea>
+              <div class="change-row">
+                <button type="button" class="btn btn-cancel" data-cancel>Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+              </div>
+            </form>
             <p class="saved" data-saved role="status" aria-live="polite"></p>
-          </form>
-          <ul class="comments" data-comments>
-            <?php foreach (array_reverse($comments) as $c): if (trim($c['comment']) === '') continue; ?>
-            <li><span><?= h(date('M j, g:i a', (int)$c['at'])) ?></span><?= h($c['comment']) ?></li>
-            <?php endforeach; ?>
-          </ul>
+            <ul class="comments" data-comments>
+              <?php foreach (array_reverse($comments) as $c): if (trim($c['comment']) === '') continue; ?>
+              <li><span><?= h(date('M j, g:i a', (int)$c['at'])) ?></span><?= h($c['comment']) ?></li>
+              <?php endforeach; ?>
+            </ul>
           </div>
           <?php endif; ?>
         </div>
       </article>
       <?php endforeach; ?>
     </div>
-    <div class="finish finish-bottom" data-finish data-total="<?= $ready ?>">
-      <button type="button" class="btn btn-primary btn-finish" data-finish-btn>I&rsquo;m done, send my review</button>
-      <p class="finish-note" data-finish-note><?= $lastSent ? 'Review sent ' . h($lastSent) . '. You can still make changes and send again.' : 'When you have finished, press this to send your review.' ?></p>
-    </div>
     <?php if ($coming): ?><p class="more-coming"><?= $coming ?> more poster<?= $coming === 1 ? '' : 's' ?> will appear here as the artwork is finished.</p><?php endif; ?>
   </main>
+</div>
+
+<div class="dock<?= $reviewed >= $ready && $ready ? ' is-complete' : '' ?>" data-dock data-total="<?= $ready ?>" role="region" aria-label="Review progress">
+  <ol class="steps">
+    <li class="step is-done"><span class="step-n">1</span>Look at each poster</li>
+    <li class="step<?= $reviewed >= $ready && $ready ? ' is-done' : '' ?>" data-step2><span class="step-n">2</span>Approve or ask for changes</li>
+    <li class="step" data-step3><span class="step-n">3</span>Send your review</li>
+  </ol>
+  <div class="dock-progress">
+    <p class="dock-count"><strong data-reviewed><?= $reviewed ?></strong> of <?= $ready ?> reviewed
+      <span class="dock-split"><span class="pill pill-approved"><span data-n-approved><?= $nApproved ?></span> approved</span> <span class="pill pill-changes"><span data-n-changes><?= $nChanges ?></span> need changes</span></span></p>
+    <div class="bar" aria-hidden="true"><span data-bar style="width: <?= $ready ? round($reviewed / $ready * 100) : 0 ?>%"></span></div>
+  </div>
+  <div class="dock-send">
+    <button type="button" class="btn btn-send-review" data-send-review<?= $reviewed >= $ready && $ready ? '' : ' disabled' ?>>Send my review</button>
+    <p class="dock-note" data-dock-note><?= $lastSent ? 'Sent ' . h($lastSent) . '. Changes? Send again.' : ($reviewed >= $ready && $ready ? 'All done. Ready to send.' : 'Turns green when every poster is reviewed.') ?></p>
+  </div>
 </div>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Poster zoom">
@@ -162,7 +182,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
   <button type="button" class="vbtn viewer-close" data-v="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <script>window.REVIEW = { csrf: <?= json_encode(csrf_token()) ?> };</script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 <?php endif; ?>
 </body>
 </html>

@@ -76,12 +76,18 @@ $data = update_json('feedback.json', function (array $d) use ($id, $status, $com
 $entry = $data[$id];
 
 $visible = array_values(array_filter(array_reverse($entry['comments']), fn($c) => trim($c['comment']) !== ''));
-$reviewed = 0;
-foreach ($data as $e) { if (!empty($e['status'])) $reviewed++; }
+$reviewed = 0; $nA = 0; $nC = 0;
+foreach ($POSTERS as $p) {
+    if (!poster_file($p)) continue;
+    $s = $data[$p['id']]['status'] ?? '';
+    if ($s !== '') $reviewed++;
+    if ($s === 'approved') $nA++;
+    if ($s === 'changes') $nC++;
+}
 echo json_encode([
     'ok' => true,
     'status' => $entry['status'],
     'statusLabel' => status_label($entry['status']),
-    'reviewed' => $reviewed,
+    'reviewed' => $reviewed, 'approved' => $nA, 'changes' => $nC,
     'comments' => array_map(fn($c) => ['when' => date('M j, g:i a', (int)$c['at']), 'text' => $c['comment']], $visible),
 ]);
