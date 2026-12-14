@@ -92,7 +92,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
   <main class="content">
     <header class="page-head">
       <h1><?= h($CONFIG['page_title']) ?></h1>
-      <p><?= h($CONFIG['collection']) ?> · Tap a poster to zoom in. Approve it or ask for changes, press Send, and when you’re finished press “I’m done”.</p>
+      <p><?= h($CONFIG['collection']) ?> · Tap a poster to zoom in. Approve it or ask for changes, press Save, and when you’re finished press “I’m done”.</p>
     </header>
 
     <div class="gallery">
@@ -126,7 +126,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
             </div>
             <label class="sr-only" for="c<?= h($id) ?>">Comment on poster <?= h($id) ?></label>
             <textarea id="c<?= h($id) ?>" name="comment" rows="2" maxlength="2000" placeholder="Add a comment (optional)"></textarea>
-            <button type="submit" class="btn btn-primary btn-send">Send</button>
+            <button type="submit" class="btn btn-primary btn-send">Save</button>
             <p class="saved" data-saved role="status" aria-live="polite"></p>
           </form>
           <ul class="comments" data-comments>
@@ -162,7 +162,7 @@ $lastSent = $submitted ? date('M j, g:i a', (int)end($submitted)) : '';
   <button type="button" class="vbtn viewer-close" data-v="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <script>window.REVIEW = { csrf: <?= json_encode(csrf_token()) ?> };</script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 <?php endif; ?>
 </body>
 </html>

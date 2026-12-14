@@ -23,11 +23,11 @@
     });
     form.querySelector('textarea').addEventListener('input', markPending);
 
-    // Shows that a choice or comment is waiting to be sent, and lights up Send.
+    // Shows that a choice or comment is waiting to be saved, and lights up Save.
     function markPending() {
       var waiting = chosen || form.querySelector('textarea').value.trim();
       form.classList.toggle('is-pending', !!waiting);
-      show(waiting ? 'Not saved yet. Press Send.' : '', false);
+      show(waiting ? 'Not saved yet. Press Save.' : '', false);
     }
 
     form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
@@ -86,7 +86,7 @@
       var total = parseInt(btn.closest('[data-finish]').dataset.total, 10) || 0;
       var done = parseInt((document.getElementById('reviewedCount') || {}).textContent, 10) || 0;
       if (document.querySelector('form.is-pending') &&
-          !window.confirm('Some posters have a choice or comment that has not been sent yet. Send your review without them?')) return;
+          !window.confirm('Some posters have a choice or comment that has not been saved yet. Send your review without them?')) return;
       if (done < total &&
           !window.confirm('You have reviewed ' + done + ' of ' + total + ' posters. Send your review now?')) return;
       var fd = new FormData();
